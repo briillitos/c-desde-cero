@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C desde cero | Curso interactivo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120a22;--grid:#1d1235;--card:#1a1030;--ink:#efe9ff;--mut:#a89bc9;--acc:#3ddc97;--ok:#3ddc97;--bad:#ff7a9a;--hl:#3a2a6b;--code:#0d0719;--bd:#3b2670;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 16px 64px}
+h1{color:var(--acc);font-size:2rem;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em}h2{font-size:1.4rem;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 14px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--bd);border-radius:6px;padding:9px 14px;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#062b1a;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:0 0 14px}
+.chips button{padding:8px 0}
+.chips button.cur{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
+.chips button.done{background:color-mix(in srgb,var(--ok) 22%,var(--card));border-color:var(--ok)}
+.card{background:var(--card);border:1.5px solid var(--bd);border-radius:6px;padding:16px;margin:0 0 14px}
+pre{background:var(--code);border-left:4px solid var(--acc);border-radius:0 6px 6px 0;padding:12px;margin:10px 0;overflow-x:auto;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.exp{background:var(--hl);color:var(--ink);padding:10px 12px;border-radius:6px;margin:12px 0}
+.try{border-left:4px solid var(--hl);padding-left:12px;margin:14px 0}
+.row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.bar{height:10px;background:var(--code);border-radius:5px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--acc)}
+a{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<main>
+<h1>C desde cero</h1>
+<p class="sub" id="pg"></p>
+<div class="bar"><i id="pb"></i></div>
+<div class="chips" id="ch"></div>
+<section id="v"></section>
+</main>
+<script>
+const r=String.raw;
+// {t:título, p:[párrafos], c:código, q:[pregunta, opciones, correcta, explicación], x:ejercicio}
+const L=[
+{t:"Entorno y primer programa",p:["C es un lenguaje compilado: escribes código fuente (.c), el compilador gcc lo traduce a un ejecutable y tú lo corres.","Instala gcc (Linux: sudo apt install gcc; macOS: xcode-select --install; Windows: WSL o MSYS2) y trabaja en VS Code.","Todo programa empieza en main. #include trae funciones de una librería y printf imprime texto. Cada instrucción termina en punto y coma."],c:r`/* hola.c */
+#include <stdio.h>
+int main(void) {
+  printf("Hola, mundo\n");
+  return 0;
+}
+/* Terminal: gcc -Wall hola.c -o hola && ./hola */`,q:["¿Qué hace gcc?",["Ejecuta el código línea por línea","Traduce el código fuente a un ejecutable","Edita el archivo","Descarga librerías"],1,"El compilador convierte tu .c en un programa que el sistema puede ejecutar."],x:"Cambia el mensaje, compílalo con -Wall y ejecútalo. Luego quita un punto y coma y lee el error."},
+{t:"Variables y tipos",p:["Una variable es un espacio de memoria con nombre y tipo. Los tipos básicos son char (carácter), int (entero), float y double (decimales).","Declara con el tipo, un nombre y, de preferencia, un valor inicial. Una variable sin inicializar contiene basura. const crea un valor que no cambia; sizeof da el tamaño en bytes."],c:r`int edad = 18;
+double promedio = 9.5;
+char letra = 'C';
+const double PI = 3.14159;
+printf("%zu bytes\n", sizeof(int));`,q:["¿Qué tipo usarías para guardar 3.14?",["int","char","double","void"],2,"double (o float) guarda decimales; int los trunca."],x:"Declara tu edad, estatura e inicial, y muestra el sizeof de cada una."},
+{t:"Entrada y salida",p:["printf muestra datos con formatos: %d (int), %f (float), %lf (double al leer), %c (char), %s (cadena).","scanf lee del teclado y necesita la dirección de la variable, por eso lleva &. Revisa siempre su valor de retorno."],c:r`int a, b;
+printf("Dos números: ");
+if (scanf("%d %d", &a, &b) == 2)
+  printf("Suma = %d\n", a + b);`,q:["¿Por qué scanf(\"%d\", &n) lleva &?",["Para multiplicar","Necesita la dirección donde guardar el valor","Es opcional","Para declarar n"],1,"scanf escribe en la memoria de n, así que recibe su dirección."],x:"Pide dos números e imprime suma, resta y producto."},
+{t:"Operadores",p:["Aritméticos: + - * / %. Con enteros, / es división entera y % da el residuo.","Comparación: == != < > <= >=. Lógicos: && (y), || (o), ! (no). También existen i++ y +=.","Cuidado: = asigna y == compara."],c:r`int x = 17;
+printf("%d %d\n", x / 5, x % 5);  /* 3 2 */
+printf("%d\n", x > 10 && x < 20);   /* 1 */
+x += 3;  /* x = x + 3 */`,q:["¿Cuánto vale 17 % 5?",["3","2","3.4","12"],1,"17 = 3 × 5 + 2; el residuo es 2."],x:"Lee un número de segundos y muestra horas, minutos y segundos."},
+{t:"Condicionales",p:["if, else if y else eligen un camino. En C el 0 es falso y cualquier otro valor es verdadero.","switch elige entre valores enteros; cada caso necesita break. El operador ternario cond ? a : b es un if compacto."],c:r`int n = 85;
+if (n >= 90) printf("A\n");
+else if (n >= 80) printf("B\n");
+else printf("C\n");
+switch (n / 10) {
+  case 9: printf("Excelente\n"); break;
+  default: printf("Sigue\n");
+}`,q:["¿Qué valor se considera falso en C?",["Solo la palabra false","0","-1","Cualquier negativo"],1,"Solo el 0 es falso; todo lo demás es verdadero."],x:"Convierte una calificación 0-100 a letra con if y luego con switch."},
+{t:"Ciclos",p:["while repite mientras la condición sea verdadera; do-while ejecuta al menos una vez; for junta inicio, condición y avance.","break sale del ciclo y continue salta a la siguiente vuelta. Cuida las condiciones para no crear ciclos infinitos."],c:r`int suma = 0;
+for (int i = 1; i <= 100; i++)
+  suma += i;
+printf("%d\n", suma);  /* 5050 */`,q:["¿Cuántas veces corre for (int i = 1; i <= 5; i++)?",["4","5","6","Infinitas"],1,"i toma los valores 1, 2, 3, 4 y 5."],x:"Imprime la tabla de multiplicar de un número y un triángulo de asteriscos con ciclos anidados."},
+{t:"Funciones",p:["Una función agrupa código reutilizable: tipo de retorno, nombre y parámetros. void significa que no devuelve nada.","Los argumentos se pasan por valor (la función recibe copias). Las variables locales solo existen dentro de la función.","Una función puede llamarse a sí misma (recursión) si tiene un caso base."],c:r`int factorial(int n) {
+  if (n <= 1) return 1;   /* caso base */
+  return n * factorial(n - 1);
+}`,q:["Una función que no devuelve nada usa el tipo…",["int","null","void","empty"],2,"void indica ausencia de valor de retorno."],x:"Escribe es_par(int), potencia(base, exp) con recursión y fibonacci(n)."},
+{t:"Arreglos",p:["Un arreglo guarda varios elementos del mismo tipo en posiciones contiguas, empezando en el índice 0.","C no revisa los límites: salirte del arreglo es comportamiento indefinido. Calcula el tamaño con sizeof(a) / sizeof(a[0]). Las matrices son arreglos de arreglos."],c:r`int a[5] = {4, 8, 15, 16, 23};
+int n = sizeof(a) / sizeof(a[0]);
+int max = a[0];
+for (int i = 1; i < n; i++)
+  if (a[i] > max) max = a[i];
+int m[2][3] = {{1,2,3},{4,5,6}};`,q:["int a[4]; a[4] = 1; es…",["Válido","Comportamiento indefinido","Siempre un error de compilación","Crea otra posición"],1,"Los índices válidos son 0 a 3. El compilador puede no avisarte."],x:"Calcula máximo, mínimo y promedio de un arreglo, e inviértelo."},
+{t:"Cadenas",p:["Una cadena es un arreglo de char que termina con el carácter nulo \\0, por eso \"hola\" ocupa 5 bytes.","Con <string.h>: strlen (longitud), strcpy (copiar), strcat (concatenar) y strcmp (comparar). Compara con strcmp, nunca con ==. Lee líneas con fgets, no con gets."],c:r`char s[20] = "hola";
+char t[20];
+strcpy(t, s);
+if (strcmp(s, t) == 0) printf("Iguales\n");
+printf("%zu\n", strlen(s));  /* 4 */`,q:["¿Cómo comparas el contenido de dos cadenas?",["s1 == s2","strcmp(s1, s2) == 0","s1 = s2","strlen(s1)"],1,"== compara direcciones; strcmp compara los caracteres."],x:"Escribe funciones para contar vocales, detectar palíndromos y pasar a mayúsculas."},
+{t:"Punteros",p:["Un puntero guarda la dirección de otra variable. & obtiene la dirección y * accede al valor guardado en ella.","Sirven para modificar variables desde una función y para recorrer arreglos (el nombre de un arreglo es un puntero a su primer elemento). Un puntero sin dirección válida debe valer NULL."],c:r`void swap(int *a, int *b) {
+  int t = *a; *a = *b; *b = t;
+}
+int x = 1, y = 2;
+swap(&x, &y);   /* x=2, y=1 */`,q:["Si p = &x, ¿qué es *p?",["La dirección de x","El valor de x","La dirección de p","NULL"],1,"* desreferencia: lee o escribe el valor en esa dirección."],x:"Escribe minmax(int *a, int n, int *min, int *max) que devuelva dos resultados por punteros."},
+{t:"Memoria dinámica",p:["Las variables locales viven en la pila (stack) y desaparecen al salir de la función. Con malloc reservas memoria en el heap, y con free la liberas.","Comprueba que malloc no devuelva NULL. realloc cambia el tamaño. Si olvidas free hay fuga de memoria; si usas un puntero ya liberado, comportamiento indefinido. Detecta ambos con valgrind."],c:r`int n = 5;
+int *v = malloc(n * sizeof(int));
+if (v == NULL) return 1;
+for (int i = 0; i < n; i++) v[i] = i * i;
+v = realloc(v, 10 * sizeof(int));
+free(v);
+v = NULL;`,q:["¿Qué ocurre si nunca llamas free?",["Nada, es siempre seguro","Hay una fuga de memoria","No compila","Se libera sola"],1,"La memoria queda ocupada mientras el programa siga corriendo."],x:"Crea un arreglo que crezca con realloc mientras el usuario escribe números, hasta leer 0."},
+{t:"Structs, enum y typedef",p:["struct agrupa datos de distintos tipos en un solo registro. Se accede con . y, con un puntero a struct, con ->.","typedef te da un nombre corto para un tipo; enum define constantes con nombre."],c:r`typedef struct {
+  char nombre[30];
+  int edad;
+} Alumno;
+Alumno a = {"Ana", 18};
+Alumno *p = &a;
+printf("%s %d\n", p->nombre, p->edad);
+enum Dia { LUN, MAR, MIE };`,q:["Si Alumno a; ¿cómo accedes al campo edad?",["a->edad","a.edad","a::edad","*a.edad"],1,"Con una variable struct usas punto; con un puntero, flecha."],x:"Guarda 5 alumnos en un arreglo de structs y ordénalos por promedio."},
+{t:"Archivos",p:["fopen abre un archivo con un modo: \"r\" leer, \"w\" escribir (borra lo anterior), \"a\" agregar. Devuelve NULL si falla, y siempre debes comprobarlo.","Usa fprintf, fscanf y fgets para texto, y fread/fwrite para binarios. Cierra con fclose para no perder datos."],c:r`FILE *f = fopen("datos.txt", "w");
+if (f == NULL) { perror("fopen"); return 1; }
+fprintf(f, "%d\n", 42);
+fclose(f);`,q:["fopen devuelve ___ si no pudo abrir el archivo.",["0 como int","NULL","-1","EOF"],1,"Revisa siempre ese NULL antes de usar el archivo."],x:"Guarda una lista de calificaciones en un archivo, léela de nuevo y calcula el promedio."},
+{t:"Varios archivos y depuración",p:["Separa el programa: la interfaz va en un .h (con include guards) y la implementación en un .c. Compila todo junto con gcc main.c calc.c -o app.","Compila con -Wall -Wextra -g. Usa gdb para avanzar paso a paso, y valgrind para encontrar fugas y accesos inválidos. #define crea constantes o macros."],c:r`/* calc.h */
+#ifndef CALC_H
+#define CALC_H
+int sumar(int a, int b);
+#endif
+/* main.c: #include "calc.h" */
+/* gcc -Wall -Wextra -g main.c calc.c -o app */`,q:["¿Para qué sirven los include guards?",["Evitar incluir un header dos veces","Acelerar el programa","Cifrar el código","Compilar más rápido"],0,"Sin ellos, un header incluido dos veces provoca declaraciones repetidas."],x:"Separa tu calculadora en calc.h, calc.c y main.c, y revísala con valgrind."},
+{t:"Punteros avanzados",p:["Un puntero a puntero (int **) guarda la dirección de otro puntero. Se usa para que una función cambie a dónde apunta un puntero del llamador, por ejemplo la cabeza de una lista.","const int *p impide cambiar el valor apuntado; int *const p impide cambiar a dónde apunta. void * es un puntero genérico: hay que convertirlo antes de usarlo.","Un arreglo de punteros (char *dias[]) guarda varias cadenas. Nunca devuelvas la dirección de una variable local: deja de existir al salir de la función."],c:r`char *dias[] = {"Lun", "Mar", "Mie"};
+void reservar(int **p, int n) {
+  *p = malloc(n * sizeof(int));
+}
+int *v = NULL;
+reservar(&v, 10);`,q:["¿Para qué sirve recibir un int ** en una función?",["Para modificar a dónde apunta el puntero del llamador","Para leer dos enteros","Para declarar constantes","Para evitar usar malloc"],0,"Con la dirección del puntero, la función puede asignarle una nueva dirección."],x:"Escribe leer_arreglo(int **v, int *n) que pida n, reserve memoria y llene el arreglo."},
+{t:"Punteros a funciones",p:["Una función también tiene dirección. Un puntero a función permite elegir qué función ejecutar mientras corre el programa; es la base de los callbacks.","Sintaxis: tipo (*nombre)(parámetros). qsort, de stdlib.h, recibe una función de comparación para ordenar cualquier tipo de dato."],c:r`int asc(const void *a, const void *b) {
+  return *(const int *)a - *(const int *)b;
+}
+int v[] = {5, 2, 9, 1};
+qsort(v, 4, sizeof(int), asc);
+int (*op)(int, int) = sumar;
+printf("%d\n", op(2, 3));`,q:["¿Qué recibe qsort como último argumento?",["Un arreglo auxiliar","Una función de comparación","El tamaño total","Un entero con el orden"],1,"qsort no sabe comparar tus datos, así que llama a la función que le pasas."],x:"Ordena un arreglo de cadenas con qsort y strcmp, y haz una calculadora con un arreglo de punteros a funciones."},
+{t:"Argumentos de la terminal y conversiones",p:["main puede recibir los argumentos de la terminal: argc es la cantidad y argv el arreglo de cadenas (argv[0] es el nombre del programa).","Para convertir texto a número usa strtol o strtod, que permiten detectar errores; atoi no avisa si falla. snprintf escribe con formato dentro de una cadena sin desbordarla. ctype.h trae isdigit, isalpha, toupper y más."],c:r`int main(int argc, char *argv[]) {
+  if (argc < 2) { printf("Uso: %s N\n", argv[0]); return 1; }
+  char *fin;
+  long n = strtol(argv[1], &fin, 10);
+  if (*fin != '\0') { printf("No es número\n"); return 1; }
+  char buf[32];
+  snprintf(buf, sizeof buf, "N=%ld", n);
+  return 0;
+}`,q:["¿Qué contiene argv[0]?",["El primer argumento del usuario","El nombre del programa","El valor de argc","NULL"],1,"Los argumentos del usuario empiezan en argv[1]."],x:"Haz un programa que reciba dos números por la terminal e imprima su suma, validando la entrada."},
+{t:"Operadores de bits",p:["Trabajan sobre la representación binaria: & (AND), | (OR), ^ (XOR), ~ (NOT), << y >> (desplazamientos). Desplazar n posiciones a la izquierda multiplica por 2^n.","Sirven para banderas, máscaras y hardware. Usa tipos sin signo (unsigned) para evitar sorpresas con el signo."],c:r`unsigned x = 10;       /* 1010 en binario */
+x |= (1u << 0);        /* prender bit 0 */
+x &= ~(1u << 3);       /* apagar bit 3 */
+x ^= (1u << 1);        /* invertir bit 1 */
+int activo = (x >> 2) & 1;  /* consultar bit 2 */`,q:["¿Qué hace (x >> 2) & 1?",["Prende el bit 2","Apaga el bit 2","Consulta el valor del bit 2","Invierte el bit 2"],2,"Desplaza el bit 2 a la posición 0 y aísla ese bit con la máscara 1."],x:"Escribe una función que cuente cuántos bits valen 1 en un unsigned y otra que imprima un número en binario."},
+{t:"Recursión, búsqueda y ordenamiento",p:["Una función recursiva necesita un caso base y avanzar hacia él. Cada llamada ocupa pila, así que una recursión muy profunda la desborda.","Búsqueda binaria: en un arreglo ordenado compara con el elemento central y descarta la mitad. Cuesta O(log n) frente a O(n) de la búsqueda lineal.","Burbuja, inserción y selección cuestan O(n²); merge sort y quicksort, O(n log n) en promedio. qsort ya trae uno eficiente."],c:r`int busca(int a[], int n, int x) {
+  int lo = 0, hi = n - 1;
+  while (lo <= hi) {
+    int m = lo + (hi - lo) / 2;
+    if (a[m] == x) return m;
+    if (a[m] < x) lo = m + 1; else hi = m - 1;
+  }
+  return -1;
+}
+void insercion(int a[], int n) {
+  for (int i = 1; i < n; i++) {
+    int k = a[i], j = i - 1;
+    while (j >= 0 && a[j] > k) { a[j + 1] = a[j]; j--; }
+    a[j + 1] = k;
+  }
+}`,q:["La búsqueda binaria exige que el arreglo esté…",["Lleno de positivos","Ordenado","En el heap","Sin repetidos"],1,"Solo si está ordenado puedes descartar la mitad en cada paso."],x:"Implementa burbuja, inserción y selección, y compara cuántos intercambios hace cada uno con 1000 números."},
+{t:"Listas enlazadas",p:["Una lista enlazada es una cadena de nodos; cada uno guarda un dato y la dirección del siguiente. Crece sin reservar espacio por adelantado, pero llegar al elemento k obliga a recorrer k nodos.","Operaciones: insertar al inicio (O(1)), insertar al final, buscar, eliminar y liberar todos los nodos. Al borrar, guarda el siguiente antes de hacer free."],c:r`typedef struct Nodo { int dato; struct Nodo *sig; } Nodo;
+void insertar(Nodo **cab, int x) {
+  Nodo *n = malloc(sizeof *n);
+  if (!n) return;
+  n->dato = x; n->sig = *cab; *cab = n;
+}
+void liberar(Nodo **cab) {
+  while (*cab) {
+    Nodo *t = *cab; *cab = t->sig; free(t);
+  }
+}`,q:["Al liberar un nodo, ¿qué debes hacer antes de free?",["Nada","Guardar la dirección del siguiente","Poner su dato en 0","Llamar a malloc"],1,"Después de free ya no puedes leer n->sig, así que lo guardas antes."],x:"Implementa insertar al final, buscar, eliminar un valor, invertir la lista y liberarla; verifica con valgrind."},
+{t:"Pilas y colas",p:["Pila (LIFO): el último en entrar es el primero en salir; operaciones push, pop y peek. Cola (FIFO): el primero en entrar es el primero en salir; enqueue y dequeue.","Pueden construirse con un arreglo (con un índice tope) o con una lista enlazada. Revisa siempre pila llena (overflow) y vacía (underflow). Usos: deshacer, evaluar expresiones, paréntesis balanceados, recorridos."],c:r`#define MAX 100
+typedef struct { int d[MAX]; int tope; } Pila;
+void init(Pila *p) { p->tope = 0; }
+int push(Pila *p, int x) {
+  if (p->tope == MAX) return 0;
+  p->d[p->tope++] = x; return 1;
+}
+int pop(Pila *p, int *x) {
+  if (p->tope == 0) return 0;
+  *x = p->d[--p->tope]; return 1;
+}`,q:["¿Qué estructura es LIFO?",["Cola","Pila","Arreglo","Lista circular"],1,"En una pila sale primero lo último que entró."],x:"Usa una pila para verificar si una expresión tiene paréntesis balanceados y una cola para simular una fila de atención."},
+{t:"Árboles binarios de búsqueda",p:["En un árbol binario de búsqueda (BST) cada nodo guarda un valor: los menores van a la izquierda y los mayores a la derecha. Buscar e insertar cuestan O(log n) si está balanceado.","Recorridos: inorden (izquierda, nodo, derecha; imprime ordenado), preorden y postorden. Si insertas datos ya ordenados, el árbol degenera en una lista."],c:r`typedef struct N { int v; struct N *izq, *der; } N;
+N *insertar(N *r, int x) {
+  if (!r) {
+    N *n = calloc(1, sizeof *n); n->v = x; return n;
+  }
+  if (x < r->v) r->izq = insertar(r->izq, x);
+  else if (x > r->v) r->der = insertar(r->der, x);
+  return r;
+}
+void inorden(N *r) {
+  if (!r) return;
+  inorden(r->izq); printf("%d ", r->v); inorden(r->der);
+}`,q:["El recorrido inorden de un BST imprime los valores…",["Al azar","Ordenados de menor a mayor","De mayor a menor","Por niveles"],1,"Visita primero lo menor (izquierda), luego el nodo y después lo mayor."],x:"Agrega buscar, altura, mínimo y una función que libere todo el árbol."},
+{t:"Almacenamiento, preprocesador y errores",p:["static dentro de una función conserva su valor entre llamadas; static en un archivo oculta el nombre a los demás archivos; extern declara una variable definida en otro archivo. Evita las globales cuando puedas.","El preprocesador maneja #define, #include y #ifdef. Las macros con argumentos deben llevar paréntesis: #define CUAD(x) ((x) * (x)).","El comportamiento indefinido es lo más peligroso de C: desbordar un arreglo, usar memoria liberada, leer una variable sin inicializar o desbordar un int con signo. Ayudan assert (assert.h), errno y perror, y compilar con -fsanitize=address,undefined."],c:r`int contador(void) {
+  static int n = 0;
+  return ++n;
+}
+#define CUAD(x) ((x) * (x))
+#include <assert.h>
+assert(n > 0);
+/* gcc -g -fsanitize=address,undefined prog.c */`,q:["¿Qué hace static en una variable local?",["La vuelve constante","Conserva su valor entre llamadas","La guarda en el heap","La hace visible a todos los archivos"],1,"La variable se crea una sola vez y vive hasta que termina el programa."],x:"Haz una función que cuente cuántas veces fue llamada y provoca un desbordamiento de arreglo para verlo con -fsanitize=address."},
+{t:"Biblioteca estándar y proyecto final",p:["Funciones útiles: stdlib.h (rand, srand, abs, exit, qsort), math.h (sqrt, pow; compila con -lm), time.h (time, clock) y string.h (memcpy, memset, strncpy).","Inicializa los números aleatorios una sola vez con srand(time(NULL)) y mide el tiempo de un código con clock().","Proyecto final: junta todo en un programa de varios archivos que use structs, memoria dinámica, archivos y una estructura de datos. Ideas: agenda de contactos, inventario de tienda, biblioteca de libros o un juego con tablero."],c:r`srand(time(NULL));
+int dado = rand() % 6 + 1;
+clock_t ini = clock();
+/* ... código a medir ... */
+double seg = (double)(clock() - ini) / CLOCKS_PER_SEC;
+printf("%.3f s\n", seg);`,q:["¿Qué opción necesitas para enlazar math.h (sqrt, pow) con gcc?",["-lm","-Wall","-g","-O"],0,"Las funciones matemáticas viven en una librería aparte que se enlaza con -lm."],x:"Construye tu proyecto final: guarda los datos en un archivo, organiza el código en .h y .c, y revísalo con valgrind y -Wall -Wextra."}
+];
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let S={done:{},cur:0};
+try{const s=localStorage.getItem("cc");if(s)S=Object.assign(S,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem("cc",JSON.stringify(S))}catch(e){}};
+function go(i){S.cur=i;save();render();window.scrollTo(0,0)}
+function render(){
+  const n=Object.values(S.done).filter(Boolean).length;
+  $("#pg").textContent=`${n} de ${L.length} lecciones completadas`;$("#pb").style.width=(100*n/L.length)+"%";
+  const ch=$("#ch");ch.textContent="";
+  L.forEach((l,i)=>{const b=el("button",(S.done[i]?"done ":"")+(i===S.cur?"cur":""),i+1);b.title=l.t;b.setAttribute("aria-label","Lección "+(i+1)+": "+l.t);b.onclick=()=>go(i);ch.append(b)});
+  const l=L[S.cur],v=$("#v");v.textContent="";
+  const c=el("div","card");c.append(el("h2",null,`${S.cur+1}. ${l.t}`));
+  l.p.forEach(t=>c.append(el("p",null,t)));c.append(el("pre",null,l.c));
+  const x=el("div","try");x.append(el("b",null,"Tu turno: "),document.createTextNode(l.x));c.append(x);
+  c.append(el("h2",null,l.q[0]));
+  const ex=el("div");let ans=false;
+  l.q[1].forEach((t,k)=>{const b=el("button","opt",t);b.onclick=()=>{
+    if(ans)return;ans=true;const ok=k===l.q[2];b.classList.add(ok?"ok":"bad");
+    if(!ok)c.querySelectorAll(".opt")[l.q[2]].classList.add("ok");
+    ex.append(el("div","exp",(ok?"Correcto. ":"Casi. ")+l.q[3]));
+    if(ok){S.done[S.cur]=true;save();$("#pg").textContent=`${Object.values(S.done).filter(Boolean).length} de ${L.length} lecciones completadas`;$("#pb").style.width=(100*Object.values(S.done).filter(Boolean).length/L.length)+"%";ch.children[S.cur].classList.add("done")}
+    else{const re=el("button",null,"Intentar otra vez");re.onclick=render;ex.append(re)}
+  };c.append(b)});
+  c.append(ex);v.append(c);
+  const nav=el("div","row");
+  const pv=el("button",null,"Anterior");pv.disabled=S.cur===0;pv.onclick=()=>go(S.cur-1);
+  const nx=el("button","pri","Siguiente");nx.disabled=S.cur===L.length-1;nx.onclick=()=>go(S.cur+1);
+  nav.append(pv,nx);v.append(nav);
+}
+render();
+</script>
+</body>
+</html>
